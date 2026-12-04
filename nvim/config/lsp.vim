@@ -65,7 +65,8 @@ lua << END
 require("conform").setup({
   formatters_by_ft = {
     python = { "ruff_organize_imports", "ruff_format" },
-    html = { "prettier" },
+    -- html = { "prettier" },
+    -- html = { "djlint" },
   },
 
   format_on_save = {
@@ -83,6 +84,16 @@ require("conform").setup({
     },
   },
 })
+
+vim.lsp.config("djlint", {
+  cmd = { "djlint", "--lsp" },
+  filetypes = {
+    "html", "htmldjango", "htmlangular", "jinja", "jinja.html", "nunjucks",
+    "twig", "handlebars", "mustache", "liquid", "gotmpl", "tera", "mako",
+  },
+  root_markers = { "pyproject.toml", "djlint.toml", ".djlint.toml", ".djlintrc", ".git" },
+})
+vim.lsp.enable("djlint")
 END
 
 
