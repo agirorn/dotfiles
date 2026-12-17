@@ -659,6 +659,12 @@ vim.api.nvim_create_autocmd("bufWritePost", {
 --    end,
 --  })
 
+local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+
+vim.keymap.set('n', '<leader>q', function()
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = 'Clear multicursors' })
+
 local builtin = require('telescope.builtin')
 -- vim.keymap.set('n', 'gD', builtin.lsp_document_symbols, { desc = '[G]oto [D]eclaration' })
 -- vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, { desc = '[G]oto [D]eclaration' })
