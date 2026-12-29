@@ -65,8 +65,11 @@ lua << END
 require("conform").setup({
   formatters_by_ft = {
     python = { "ruff_organize_imports", "ruff_format" },
+    javascript = { "prettier" }, -- or "biome", "eslint_d", etc.
     -- html = { "prettier" },
     -- html = { "djlint" },
+    html = { "djlint", "injected" },
+    htmldjango = { "djlint", "injected" },
   },
 
   format_on_save = {
@@ -75,6 +78,29 @@ require("conform").setup({
   },
 
   formatters = {
+    injected = {
+      options = {
+        ignore_errors = true, -- Prevents errors if a <script> tag has Twig {{ }} syntax [1.3.2]
+      },
+      -- Only run injected formatter if there is actual non-whitespace code inside the buffer/block
+      -- condition = function(self, ctx)
+      --   return vim.api.nvim_buf_get_lines(ctx.buf, 0, -1, false) ~= nil
+      -- end,
+
+      -- Enshure empty script tags don't get extra unnecessary whitespace
+      format = function(self, ctx, lines, callback)
+        require("conform.formatters.injected").format(self, ctx, lines, function(err, formatted)
+          if err or not formatted then
+            return callback(err, formatted)
+          end
+
+          -- Keep empty <script src="..."></script> tags on a single line
+          local text = table.concat(formatted, "\n")
+          text = text:gsub("(<script[^>]*src=[^>]*>)%s*(</script>)", "%1%2")
+          callback(nil, vim.split(text, "\n", { plain = true }))
+        end)
+      end,
+    },
     prettier = {
       prepend_args = {
         "--print-width", "80",
@@ -92,6 +118,10 @@ vim.lsp.config("djlint", {
     "twig", "handlebars", "mustache", "liquid", "gotmpl", "tera", "mako",
   },
   root_markers = { "pyproject.toml", "djlint.toml", ".djlint.toml", ".djlintrc", ".git" },
+  on_attach = function(client, bufnr)
+    client.server_capabilities.documentFormattingProvider = false
+    client.server_capabilities.documentRangeFormattingProvider = false
+  end,
 })
 vim.lsp.enable("djlint")
 END
