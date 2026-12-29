@@ -818,4 +818,8 @@ end
 -- Map to a key (example: <leader>d)
 vim.keymap.set('n', '<F3>', toggle_diagnostics, { noremap = true, silent = true, desc = '[T]ioggle [D]iagnostics' })
 
+vim.api.nvim_create_user_command("LspInfo", function()
+  vim.cmd("checkhealth vim.lsp")
+end, { desc = "Show LSP client info" })
+
 END
